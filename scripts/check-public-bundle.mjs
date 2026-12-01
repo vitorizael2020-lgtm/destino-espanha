@@ -9,6 +9,7 @@ const requiredPaths = [
   "_headers",
   "atendimento.html",
   "aviso-legal.html",
+  "cap-site.css",
   "cookies.html",
   "documentacao.html",
   "estudos.html",
@@ -30,6 +31,8 @@ const requiredPaths = [
   "logo.jpg",
   "hero-bg.png",
   "visuals/earth-blue-marble-real.webp",
+  "visuals/cap-estrada-760.webp",
+  "visuals/cap-estrada-1360.webp",
   "visuals/madrid-airport-t4-real.webp",
   "visuals/madrid-gran-via-real.webp",
   "visuals/madrid-puerta-alcala-real.webp",
@@ -90,6 +93,9 @@ async function listFiles(directory, prefix = "") {
 for (const required of requiredPaths) {
   await access(join(output, required));
 }
+if (process.env.DESTINO_SITE_PORTRAIT) {
+  await access(join(output, "visuals", "vitor-lemos-cap.webp"));
+}
 
 const files = await listFiles(output);
 const violations = files.filter((file) => {
@@ -126,8 +132,11 @@ const dynamicPaths = new Set([
 const missingReferences = [];
 for (const file of files.filter((path) => path.endsWith(".html"))) {
   const html = await readFile(join(output, file), "utf8");
-  const references = [...html.matchAll(/(?:href|src)=["']([^"']+)["']/gi)]
-    .map((match) => match[1]);
+  const references = [
+    ...[...html.matchAll(/(?:href|src)=["']([^"']+)["']/gi)].map((match) => match[1]),
+    ...[...html.matchAll(/srcset=["']([^"']+)["']/gi)]
+      .flatMap((match) => match[1].split(",").map((candidate) => candidate.trim().split(/\s+/u)[0])),
+  ];
 
   for (const reference of references) {
     if (

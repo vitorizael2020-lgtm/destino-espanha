@@ -777,6 +777,12 @@ export function createWorkerApp({
       const url = new URL(request.url);
       const path = url.pathname.toLowerCase();
 
+      if (path === "/visuals/vitor-lemos-cap.webp" &&
+        url.hostname !== "destinoespanhaassessoria.com" &&
+        url.hostname !== "www.destinoespanhaassessoria.com") {
+        return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
+      }
+
       if (path === "/whatsapp" || path === "/whatsapp/") {
         return handleWhatsApp(request, random);
       }

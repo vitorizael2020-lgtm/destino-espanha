@@ -9,6 +9,16 @@
 
     document.documentElement.classList.add('js');
 
+    // O retrato é servido pelo próprio site quando presente no pacote da publicação.
+    const portrait = document.querySelector('[data-portrait-url]');
+    if (portrait && ['destinoespanhaassessoria.com', 'www.destinoespanhaassessoria.com'].includes(location.hostname)) {
+        const image = new Image(450, 600);
+        image.alt = 'Retrato de Vitor Lemos, fundador da Destino Espanha';
+        image.decoding = 'async';
+        image.addEventListener('load', () => portrait.replaceChildren(image), { once: true });
+        image.src = portrait.dataset.portraitUrl;
+    }
+
     window.dataLayer = window.dataLayer || [];
     window.gtag = window.gtag || function gtag() {
         window.dataLayer.push(arguments);
@@ -141,7 +151,7 @@
 
         document.addEventListener('click', (event) => {
             const link = event.target.closest('a[href*="/whatsapp"], a[href*="wa.me"]');
-            if (!link || safeStorageGet(CONSENT_KEY) !== 'accepted') return;
+            if (!link || link.dataset.waConversion === 'ignore' || safeStorageGet(CONSENT_KEY) !== 'accepted') return;
 
             window.gtag('event', 'conversion', {
                 send_to: WHATSAPP_CONVERSION,

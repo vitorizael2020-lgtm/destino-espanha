@@ -30,7 +30,7 @@ test("publica identidade empresarial e base de confiança verificável", async (
     assert.match(source, /Cadastur/u);
   }
   assert.match(home, /Empresa formal desde 2021/u);
-  assert.match(home, /Atendimento reservado/u);
+  assert.match(home, /atendimento sobre seu processo continua em conversa privada/u);
   assert.match(home, /Diagnóstico Estratégico/u);
   assert.match(home, /Triagem inicial/u);
 });
@@ -82,12 +82,28 @@ test("carrega medição opcional somente pelo gerenciador de consentimento", asy
 });
 
 test("explica que reserva temporária não é bilhete", async () => {
-  const [home, flights, terms] = await Promise.all([
-    read("index.html"),
+  const [flights, terms] = await Promise.all([
     read("passagens.html"),
     read("termos.html"),
   ]);
-  for (const source of [home, flights, terms]) {
+  for (const source of [flights, terms]) {
     assert.match(source, /não (?:equivale a|substitui uma|é )[^.]*(?:bilhete|passagem)/iu);
   }
+});
+
+test("separa os pedidos de convite do atendimento comercial", async () => {
+  const home = await read("index.html");
+  const invites = [...home.matchAll(/<a([^>]*data-wa-conversion="ignore"[^>]*)>/gu)];
+  assert.equal(invites.length, 2);
+  const messages = invites.map(([, attributes]) => {
+    assert.match(attributes, /target="_blank" rel="noopener noreferrer"/u);
+    const href = attributes.match(/href="([^"]+)"/u)?.[1];
+    assert.ok(href);
+    const url = new URL(href, "https://destinoespanhaassessoria.com");
+    assert.equal(url.pathname, "/whatsapp");
+    return url.searchParams.get("text");
+  });
+  assert.ok(messages.some(text => text.includes("Rota CAP Espanha")));
+  assert.ok(messages.some(text => text.includes("Clube de Passagens")));
+  assert.ok(home.includes("Solicitar horário no WhatsApp"));
 });

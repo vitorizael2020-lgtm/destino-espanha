@@ -32,6 +32,20 @@ Esses comandos:
 3. executam os testes do site, WhatsApp e acompanhamento;
 4. fazem o Wrangler montar o Worker e validar a configuração e os Static Assets sem publicar.
 
+### Retrato no domínio oficial
+
+O retrato do fundador autorizado para o site fica fora do repositório público.
+Quem prepara a publicação completa fornece o WebP aprovado de fora do checkout:
+
+```bash
+DESTINO_SITE_PORTRAIT=/caminho/privado/retrato.webp npm run deploy:dry-run
+```
+
+Use a mesma variável em `npm run deploy` se publicar pelo Wrangler autenticado.
+O empacotamento aceita um WebP de até 150 KB e o Worker o serve apenas no domínio
+oficial e em `www`. Builds sem o arquivo, inclusive o workflow do GitHub, mantêm
+a seção com o monograma. A foto não deve ser anexada ao código, a issues ou ao CI.
+
 ## 2. Testar localmente
 
 ```bash
