@@ -17,7 +17,7 @@
   display: inline-flex; align-items: center; gap: .75rem; border: 1px solid var(--cap-border);
   border-radius: 6px; padding: 8px 13px;
 }
-.cap-site .cap-nav-contact span { margin-left: 0; color: var(--cap-copper); }
+.cap-site .cap-nav-contact svg { color: var(--cap-copper); }
 .cap-site .cap-nav-contact:hover { border-color: var(--gold); }
 .cap-site .button { border-radius: 6px; min-height: 50px; }
 .cap-site .button-secondary { border-color: #b8b9ac; }
