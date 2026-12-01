@@ -1,4 +1,4 @@
-import { cp, mkdir, rm } from "node:fs/promises";
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -12,6 +12,7 @@ const publicEntries = [
   "_headers",
   "atendimento.html",
   "aviso-legal.html",
+  "cap-site.css",
   "cookies.html",
   "documentacao.html",
   "estudos.html",
@@ -51,6 +52,19 @@ for (const entry of publicEntries) {
     recursive: true,
     force: true,
   });
+}
+
+// O responsável autoriza esta imagem apenas para o domínio do site.
+// Builds a partir do repositório público funcionam sem esse arquivo.
+const portraitPath = process.env.DESTINO_SITE_PORTRAIT;
+if (portraitPath) {
+  const portrait = await readFile(portraitPath);
+  if (portrait.length < 20 || portrait.length > 150_000 ||
+      portrait.toString("ascii", 0, 4) !== "RIFF" ||
+      portrait.toString("ascii", 8, 12) !== "WEBP") {
+    throw new Error("O retrato da publicação deve ser um WebP de até 150 KB.");
+  }
+  await writeFile(join(output, "visuals", "vitor-lemos-cap.webp"), portrait);
 }
 
 console.log(`Bundle público criado com ${publicEntries.length} entradas permitidas.`);

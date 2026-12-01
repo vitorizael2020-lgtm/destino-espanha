@@ -1449,3 +1449,14 @@ summary:focus-visible {
     transform: none;
   }
 }
+
+.cap-legacy-notice {
+  margin-block: 18px;
+  padding: 14px 16px;
+  border: 1px solid #e6decb;
+  background: #fcf8ee;
+  border-radius: 6px;
+  font-size: 14px;
+}
+.cap-legacy-notice span { display: block; margin-block: 2px 6px; }
+.cap-legacy-notice a { text-underline-offset: 3px; }

@@ -127,6 +127,18 @@ function app() {
   });
 }
 
+test("serve o retrato somente nos domínios públicos da empresa", async () => {
+  const worker = app();
+  const path = "/visuals/vitor-lemos-cap.webp";
+  for (const host of ["destinoespanhaassessoria.com", "www.destinoespanhaassessoria.com"]) {
+    const response = await worker.fetch(new Request(`https://${host}${path}`), environment());
+    assert.equal(response.status, 200);
+  }
+  const preview = await worker.fetch(new Request(`https://destino-espanha.example.workers.dev${path}`), environment());
+  assert.equal(preview.status, 404);
+  assert.equal(preview.headers.get("cache-control"), "no-store");
+});
+
 function sealedApp(sealedTrackingConfig) {
   return createWorkerApp({
     trackingTemplate,
