@@ -126,6 +126,7 @@ if (fixedPasswordAssignments.length) {
 
 const dynamicPaths = new Set([
   "/whatsapp",
+  "/whatsapp/rota-cap",
   "/acompanhar/3903444641a3371ce99f2b56",
 ]);
 

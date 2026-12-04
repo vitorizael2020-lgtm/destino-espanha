@@ -46,6 +46,14 @@ O empacotamento aceita um WebP de até 150 KB e o Worker o serve apenas no domí
 oficial e em `www`. Builds sem o arquivo, inclusive o workflow do GitHub, mantêm
 a seção com o monograma. A foto não deve ser anexada ao código, a issues ou ao CI.
 
+### Convite da Rota CAP Espanha
+
+A rota `/whatsapp/rota-cap` usa a configuração protegida `CAP_GROUP_INVITE_URL`
+para abrir o convite oficial do grupo. Guarde o valor no Worker; o código e o
+histórico público não precisam conter o link. Preserve esse secret nas
+publicações seguintes. Sem uma configuração válida, a rota volta ao pedido de
+convite manual. O contato comercial e o Clube de Passagens usam as rotas atuais.
+
 ## 2. Testar localmente
 
 ```bash
