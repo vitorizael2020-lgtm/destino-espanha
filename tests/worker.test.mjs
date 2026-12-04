@@ -139,6 +139,27 @@ test("serve o retrato somente nos domínios públicos da empresa", async () => {
   assert.equal(preview.headers.get("cache-control"), "no-store");
 });
 
+test("abre somente o convite de CAP configurado a partir dos domínios oficiais", async () => {
+  const worker = app();
+  const route = "/whatsapp/rota-cap";
+  const invite = "https://chat.whatsapp.com/TESTESEMGRUPO123456789?s=cl";
+  const env = environment({}, { CAP_GROUP_INVITE_URL: invite });
+  const page = `https://destinoespanhaassessoria.com${route}`;
+  const result = await worker.fetch(new Request(`${page}?text=outro`), env);
+  assert.equal(result.status, 302);
+  assert.equal(result.headers.get("location"), invite);
+  assert.match(result.headers.get("cache-control"), /no-store/u);
+  const head = await worker.fetch(new Request(`https://www.destinoespanhaassessoria.com${route}/`, { method: "HEAD" }), env);
+  assert.equal(head.headers.get("location"), invite);
+  const preview = await worker.fetch(new Request(`https://example.workers.dev${route}`), env);
+  assert.equal(preview.status, 404);
+  assert.equal(preview.headers.get("location"), null);
+  const missing = await worker.fetch(new Request(page), environment());
+  assert.match(missing.headers.get("location"), /^\/whatsapp\?text=/u);
+  const invalid = await worker.fetch(new Request(page), environment({}, { CAP_GROUP_INVITE_URL: "https://example.com/convite" }));
+  assert.equal(invalid.headers.get("location"), missing.headers.get("location"));
+});
+
 function sealedApp(sealedTrackingConfig) {
   return createWorkerApp({
     trackingTemplate,

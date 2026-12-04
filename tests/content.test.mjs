@@ -91,19 +91,19 @@ test("explica que reserva temporária não é bilhete", async () => {
   }
 });
 
-test("separa os pedidos de convite do atendimento comercial", async () => {
+test("mantém o convite da Rota CAP separado do Clube de Passagens e do atendimento", async () => {
   const home = await read("index.html");
-  const invites = [...home.matchAll(/<a([^>]*data-wa-conversion="ignore"[^>]*)>/gu)];
-  assert.equal(invites.length, 2);
-  const messages = invites.map(([, attributes]) => {
+  const group = (name) => {
+    const card = home.match(new RegExp(`<article[^>]*id="${name}"[^>]*>([\\s\\S]*?)</article>`, "u"))?.[1];
+    assert.ok(card);
+    const attributes = card.match(/<a([^>]*data-wa-conversion="ignore"[^>]*)>/u)?.[1];
+    assert.ok(attributes);
     assert.match(attributes, /target="_blank" rel="noopener noreferrer"/u);
-    const href = attributes.match(/href="([^"]+)"/u)?.[1];
-    assert.ok(href);
-    const url = new URL(href, "https://destinoespanhaassessoria.com");
-    assert.equal(url.pathname, "/whatsapp");
-    return url.searchParams.get("text");
-  });
-  assert.ok(messages.some(text => text.includes("Rota CAP Espanha")));
-  assert.ok(messages.some(text => text.includes("Clube de Passagens")));
+    return new URL(attributes.match(/href="([^"]+)"/u)?.[1], "https://destinoespanhaassessoria.com");
+  };
+  assert.equal(group("grupo-cap").pathname, "/whatsapp/rota-cap");
+  const flights = group("grupo-passagens");
+  assert.equal(flights.pathname, "/whatsapp");
+  assert.match(flights.searchParams.get("text"), /Clube de Passagens/u);
   assert.ok(home.includes("Solicitar horário no WhatsApp"));
 });

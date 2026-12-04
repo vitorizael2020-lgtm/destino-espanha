@@ -11,6 +11,7 @@ const SEALED_TRACKING_VERSION = 1;
 const SEALED_TRACKING_KDF = "HKDF-SHA256";
 const SEALED_TRACKING_CIPHER = "AES-256-GCM";
 const SEALED_TRACKING_CONTEXT = "destino-espanha:tracking:3903444641a3371ce99f2b56:v1";
+const SITE_HOSTS = new Set(["destinoespanhaassessoria.com", "www.destinoespanhaassessoria.com"]);
 
 const TRACKING_PATHS = new Set([
   "/acompanhar/3903444641a3371ce99f2b56",
@@ -583,6 +584,35 @@ async function handleWhatsApp(request, random) {
   });
 }
 
+function capGroupInvite(rawInvite) {
+  if (typeof rawInvite !== "string") return null;
+  try {
+    const invite = new URL(rawInvite);
+    if (invite.origin !== "https://chat.whatsapp.com" || invite.username || invite.password ||
+      invite.hash || !/^\/[A-Za-z0-9]{22}$/u.test(invite.pathname)) return null;
+    return invite.href;
+  } catch {
+    return null;
+  }
+}
+
+function handleCapGroup(request, host, env) {
+  const headers = {
+    "cache-control": "private, no-store, max-age=0",
+    "x-robots-tag": "noindex, nofollow",
+    "referrer-policy": "no-referrer",
+  };
+  if (!SITE_HOSTS.has(host)) return new Response(null, { status: 404, headers });
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response(null, { status: 405, headers: { ...headers, allow: "GET, HEAD" } });
+  }
+
+  const fallbackMessage = "Olá! Gostaria de pedir um convite para o grupo Rota CAP Espanha. Estou me informando sobre as turmas e o visto CAP.";
+  const location = capGroupInvite(env.CAP_GROUP_INVITE_URL) ??
+    `/whatsapp?text=${encodeURIComponent(fallbackMessage)}`;
+  return new Response(null, { status: 302, headers: { ...headers, location } });
+}
+
 async function readBoundedLoginBody(request) {
   const contentLength = request.headers.get("content-length");
   if (contentLength !== null) {
@@ -777,10 +807,12 @@ export function createWorkerApp({
       const url = new URL(request.url);
       const path = url.pathname.toLowerCase();
 
-      if (path === "/visuals/vitor-lemos-cap.webp" &&
-        url.hostname !== "destinoespanhaassessoria.com" &&
-        url.hostname !== "www.destinoespanhaassessoria.com") {
+      if (path === "/visuals/vitor-lemos-cap.webp" && !SITE_HOSTS.has(url.hostname)) {
         return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
+      }
+
+      if (path === "/whatsapp/rota-cap" || path === "/whatsapp/rota-cap/") {
+        return handleCapGroup(request, url.hostname, env);
       }
 
       if (path === "/whatsapp" || path === "/whatsapp/") {
